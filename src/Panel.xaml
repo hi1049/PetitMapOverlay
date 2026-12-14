@@ -1,0 +1,109 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="쁘띠 맵 오버레이" Width="358" Height="697" MinWidth="342" MinHeight="420"
+        WindowStartupLocation="Manual" Topmost="True" Background="#F5F8F8"
+        FontFamily="Malgun Gothic" FontSize="13" Foreground="#193A40"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="#20434A"/>
+      <Setter Property="BorderBrush" Value="#D2E0DF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="8,4"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="shape" Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}"
+                    BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="shape" Property="BorderBrush" Value="#159780"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="shape" Property="BorderBrush" Value="#3872AF"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="shape" Property="Opacity" Value=".7"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="shape" Property="Opacity" Value=".43"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="0,0,11,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style x:Key="small" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#526C73"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="LineHeight" Value="19"/>
+    </Style>
+  </Window.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="15,12,15,10">
+      <DockPanel LastChildFill="True" Margin="0,0,0,11">
+        <Border DockPanel.Dock="Right" CornerRadius="9" Padding="10,3" VerticalAlignment="Center" Background="#E2EDEA" Name="StateBox">
+          <TextBlock Name="Status" Foreground="#116856" Text="준비" FontWeight="Bold" FontSize="12"/>
+        </Border>
+        <StackPanel Orientation="Horizontal">
+          <Canvas Width="33" Height="32" Margin="0,0,6,0">
+            <Path Data="M1 20 L16 12 L31 20 L16 28 Z" Fill="#12675D"/>
+            <Path Data="M1 15 L16 7 L31 15 L16 23 Z" Fill="#26AE8F" Stroke="#F5F8F8" StrokeThickness="1.4"/>
+            <Path Data="M1 10 L16 2 L31 10 L16 18 Z" Fill="#91E4BA" Stroke="#F5F8F8" StrokeThickness="1.4"/>
+            <Path Data="M10 10 L16 7 L22 10 L16 13 Z" Fill="#148572"/>
+          </Canvas>
+          <TextBlock VerticalAlignment="Center" FontWeight="Bold" FontSize="17" Text="쁘띠 맵 오버레이"/>
+        </StackPanel>
+      </DockPanel>
+      <DockPanel>
+        <Button Name="Open" DockPanel.Dock="Right" Width="83" Content="파일 열기" ToolTip="쁘띠 메이커 JSON, PNG, JPG 파일을 선택하거나 이 창에 끌어다 놓으세요."/>
+        <StackPanel Margin="0,0,8,0" VerticalAlignment="Center">
+          <TextBlock Name="Filename" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Name="Info" Foreground="#577278" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+      </DockPanel>
+      <Border Name="Viewport" Height="185" Margin="0,10,0,6"/>
+      <DockPanel>
+        <Button Name="Whole" Content="전체" DockPanel.Dock="Right" Height="27" FontSize="12" Padding="9,1" ToolTip="전체 지도를 다시 선택하고 미리보기 배율을 초기화합니다."/>
+        <Button Name="Snap" Content="16칸" DockPanel.Dock="Right" Height="27" FontSize="12" Padding="8,1" Margin="0,0,5,0" ToolTip="한 번 클릭으로 선택할 크기를 8칸 또는 16칸으로 전환합니다."/>
+        <TextBlock Name="Position" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+      <TextBlock Name="MapTip" Style="{StaticResource small}" Margin="0,3,0,9" Text="클릭으로 구역 선택 · 드래그로 범위 지정 · 휠 확대"/>
+      <StackPanel Name="MapControls">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="97"/></Grid.ColumnDefinitions>
+          <Button Name="Overview" Content="종합" Margin="0,0,4,0"/>
+          <Button Name="Land" Grid.Column="1" Content="쌓기" Margin="0,0,4,0" ToolTip="선택한 층 이상으로 올라갈 땅을 표시합니다. 물 아래의 땅도 포함합니다."/>
+          <Button Name="Water" Grid.Column="2" Content="물길" Margin="0,0,5,0" ToolTip="선택한 층에 있는 물만 표시합니다."/>
+          <Button Name="Prev" Grid.Column="3" HorizontalAlignment="Left" Content="−" Width="27" Padding="0" FontSize="16"/>
+          <TextBlock Name="Level" Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/>
+          <Button Name="Next" Grid.Column="3" HorizontalAlignment="Right" Content="+" Width="27" Padding="0" FontSize="16"/>
+        </Grid>
+        <TextBlock Name="Legend" Style="{StaticResource small}" Margin="0,5,0,0"/>
+      </StackPanel>
+      <DockPanel Margin="0,8,0,7">
+        <TextBlock Name="Alpha" DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Width="84" Text="불투명도 60%"/>
+        <Slider Name="OpacitySlider" Minimum="12" Maximum="100" Value="60" SmallChange="2" LargeChange="10" VerticalAlignment="Center"/>
+      </DockPanel>
+      <DockPanel Margin="0,0,0,10">
+        <Button Name="Reset" DockPanel.Dock="Right" Content="위치 초기화" Height="28" Padding="7,0" FontSize="12"/>
+        <StackPanel Orientation="Horizontal">
+          <CheckBox Name="Lines" Content="격자" IsChecked="True"/>
+          <CheckBox Name="Digits" Content="층수" IsChecked="True"/>
+          <CheckBox Name="Pin" Content="항상 위" IsChecked="True" ToolTip="이 조작 창만 설정합니다. 도면은 항상 위에 표시됩니다."/>
+        </StackPanel>
+      </DockPanel>
+      <DockPanel>
+        <Button Name="Hide" DockPanel.Dock="Right" Content="숨기기" Height="41" Width="78" Margin="7,0,0,0"/>
+        <Button Name="Action" Content="도면 띄우기" Height="41" FontSize="14" FontWeight="Bold" Background="#096B5D" Foreground="White" BorderThickness="0"/>
+      </DockPanel>
+      <TextBlock Name="Hint" Style="{StaticResource small}" Margin="0,7,0,2" MinHeight="38"/>
+      <TextBlock Name="Keys" Foreground="#34555E" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

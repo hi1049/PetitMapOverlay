@@ -777,7 +777,8 @@ function applyOrigin(target,grid,src,point,resume){
   }
   const {u,v}=G.offset(g,r,point.x,point.y);
   g.fx-=u;g.fy-=v;
-  g.pinned=true;
+  // Unlike a free pan, the plaza pick gives us a known world landmark.
+  g.pinned=true;g.flowerPin=true;
   if(!(Math.abs(g.fx)<=1024&&Math.abs(g.fy)<=1024))throw Error('기준점이 너무 멉니다. 칸 크기를 다시 확인하세요.');
   if(!full()||snap)world();
   guideCenter=true;calibrate(g);
@@ -836,7 +837,7 @@ function rememberPan(){
 function locate(fx,fy){
   // A deliberate move overrides automatic shore registration.
   if(follower)follower.outside=follower.reference=null;
-  delete gridFit.shoreKind;delete gridFit.plazaKind;delete gridFit.flower;
+  delete gridFit.shoreKind;delete gridFit.plazaKind;delete gridFit.flower;delete gridFit.flowerPin;
   gridFit.pinned=true;
   gridFit.fx=cap(fx,-1024,1024);gridFit.fy=cap(fy,-1024,1024);
   placeGrid();syncGrid();
@@ -1142,7 +1143,7 @@ function registerGrid(grid,src,prior=false){
   const {sw,sh}=src;
   let g=grid,coast=null;
   const plaza=doc.templateId&&PetitPlaza.find(doc,g,src);
-  // Only automatically identified anchors can be reacquired during tracking.
+  // Only an automatically identified plaza can reacquire the flower itself.
   if(plaza){
     if(!full())world();
     if(!editing&&!options.objectGrid){options.objectGrid=true;update(false)}

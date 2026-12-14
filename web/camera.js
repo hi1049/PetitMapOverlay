@@ -180,7 +180,7 @@
     }
   }
   function tracker(){
-    let previous,active=false,frame=0,misses=0,recovery;
+    let previous,active=false,frame=0,misses=0,recovery,coast;
     return (doc,image,g,area,basis)=>{
       if(!doc.templateId||Math.abs(g.angle)>3||!g.sw||!g.sh)return null;
       const current=layer(image),scan=lattice(image,g);
@@ -189,11 +189,14 @@
       frame++;
       // Fully flat drawings use the generic similarity tracker. Only a
       // perspective brush or a landmark identifies the game's ground plane.
-      if(!active&&!flower&&!g.flower&&!g.plazaKind&&!g.shoreKind&&!scan?.hit.perspective)return null;
+      if(!active&&!flower&&!g.flower&&!g.plazaKind&&!g.shoreKind&&
+        !(g.flowerPin&&g.perspective)&&!scan?.hit.perspective)return null;
       const first=!active;
       active=true;
       const center=centered(g,area);
       const next={...center};
+      const confirm=coast;
+      coast=null;
       if(!scan&&!flower){
         let low=255,high=0;
         for(let i=0;i<current.small.length;i+=7){
@@ -202,11 +205,15 @@
         if(high-low<6)return {next:g,state:'lost',dx:0,dy:0};
       }
       const movement=previous?align(previous,current,slope/current.h):{dx:0,dy:0};
+      let registered=false;
       if(!movement&&!scan&&!flower){
         if(++misses>=3)previous=null;
-        return {next:g,state:'lost',dx:0,dy:0};
+        // Bare sand may have too little texture for optical flow. A visible
+        // boundary can still provide a fresh reference on consecutive frames.
+        if(!g.flowerPin||center.fy+area.y<doc.height-32)return {next:g,state:'lost',dx:0,dy:0};
+      }else{
+        current.velocity=movement;previous=current;misses=0;
       }
-      current.velocity=movement;previous=current;misses=0;
       if(scan||flower){
         const measurement=scan||flower;
         const factor=measurement.pitchX/g.pitchX;
@@ -229,12 +236,12 @@
       // matcher may resolve just one axis, retaining the prediction on the other.
       if(flower){
         next.fx=flower.fx-area.x;next.fy=flower.fy-area.y;next.flower=true;
-      }else if(!g.pinned){
+      }else if(!g.pinned||g.flowerPin){
         const pos={...next,fx:next.fx+area.x,fy:next.fy+area.y};
-        let fit=PetitPerimeter.match(doc,pos,image);
+        let fit=!g.pinned&&PetitPerimeter.match(doc,pos,image);
         // When a dropped frame hid several cells, accept a distant fix
         // only after the same correction is seen on a second frame.
-        if(!fit&&(recovery||frame%3===0)){
+        if(!g.pinned&&!fit&&(recovery||frame%3===0)){
           const wide=PetitPerimeter.match(doc,pos,image,true);
           if(wide&&wide.confidence>=.84){
             const x=wide.fx-pos.fx,y=wide.fy-pos.fy;
@@ -244,6 +251,22 @@
         }else recovery=null;
         if(fit&&fit.confidence>=.73){
           next.fx=fit.fx-area.x;next.fy=fit.fy-area.y;
+        }else if(pos.fy>=doc.height-32&&!g.shoreKind){
+          // Keep registering through the last two zones and past the edge.
+          // A manual plaza pick allows these confirmed fixes, a free pan
+          // never does. A stable line also vetoes spurious sideways flow
+          // from repetitive brush cells during a straight vertical pan.
+          const offsets=PetitPerimeter.south(doc,pos,image);
+          coast={};
+          for(const key of ['fx','fy']){
+            const delta=offsets[key],prior=confirm?.[key];
+            if(!Number.isFinite(delta))continue;
+            const target=pos[key]+delta;
+            coast[key]={target,delta};
+            if(prior&&(Math.abs(delta-prior.delta)<.25||Math.abs(target-prior.target)<.08)){
+              next[key]+=delta;coast[key].delta=0;registered=true;
+            }
+          }
         }
       }
       // Blend small sub-cell corrections with the measured translation.
@@ -257,7 +280,8 @@
       if(!first&&!dx&&!dy&&Math.hypot(next.fx-center.fx,next.fy-center.fy)<.05){
         next.fx=center.fx;next.fy=center.fy;
       }
-      return {next,dx,dy,state:movement||flower?'live':'lost',seen:!!scan};
+      if(registered&&!movement){previous=current;misses=0}
+      return {next,dx,dy,state:movement||flower||registered?'live':'lost',seen:!!scan};
     };
   }
   globalThis.PetitCamera={tracker,preview,flowerFit,flowerCenter};

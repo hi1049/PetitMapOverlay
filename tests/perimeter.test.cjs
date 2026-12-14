@@ -5,6 +5,7 @@ const assert=require('node:assert/strict');
 const samples=require('./recorded-samples.cjs');
 require('../web/map.js');
 require('../web/perimeter.js');
+for(const module of ['geometry','lattice','flower','camera'])require('../web/'+module+'.js');
 const map=PetitMaps.planet('hexia'),{match}=PetitPerimeter;
 const width=512,height=328;
 const camera={sw:1922,sh:1232,x:961,y:616,pitchX:67,pitchY:66,angle:-.5,skew:0,perspective:.0065};
@@ -94,6 +95,103 @@ test('blank or unrelated views, missing calibration and unknown maps are rejecte
   assert.equal(match(map,g,{...img,height:0}),null);
   assert.equal(match(map,g,null),null);
   assert.equal(match({},g,img),null);
+});
+
+const beach=[[14,137],[14,138],[16,138],[16,139],[26,139],[26,138],
+  [30,138],[30,137],[32,137],[32,136],[36,136],[36,135],[50,135]];
+const picked={...camera,pitchX:88.5,pitchY:85.5,perspective:.117*85.5/1232,
+  pinned:true,flowerPin:true,angle:-.9};
+const area={x:0,y:0,w:map.width,h:map.height};
+
+test('a plaza pick recovers the dock from beyond the map after two matching sightings',()=>{
+  for(const world of [area,{x:-15,y:-23,w:208,h:192}]){
+    const step=PetitCamera.tracker();
+    const x=26.68,y=135.15,img=render(beach,x,y,picked);
+    const start={...picked,fx:x+4-world.x,fy:y+7-world.y};
+    const once=step(map,img,start,world,.5).next;
+    close(once.fx,start.fx);close(once.fy,start.fy);
+    const lost=step(map,render([],0,0),once,world,.5);
+    assert.equal(lost.state,'lost');
+    const again=step(map,img,lost.next,world,.5).next;
+    close(again.fy,start.fy);
+    const result=step(map,img,again,world,.5);
+    close(result.next.fx+world.x,x);close(result.next.fy+world.y,y);
+    assert.equal(result.state,'live');
+  }
+});
+
+test('returning from a four-cell excursion beyond the south edge restores both coordinates',()=>{
+  const shore=[[66,138],[80,138],[80,139],[84,139],[84,138],[89,138],[89,137],[94,137],[94,136],[113,136]];
+  const start={...picked,pitchX:67,pitchY:66,angle:0,perspective:.117*66/1232,fx:89.5,fy:138};
+  const step=PetitCamera.tracker();
+  let g=start;
+  // Jump across several cells as if the capture dropped frames. The
+  // internal position still needs to follow the portions outside the map.
+  const route=[138,138.5,139,139.5,140,144,144,143.5,143,142.5,142,141.5,141,140.5,140,139.5,139,138.5,138,138,138];
+  for(const [index,fy] of route.entries()){
+    g=step(map,render(shore,start.fx,fy,start),g,area,.5).next;
+    if(index===6)assert.ok(g.fy>area.h);
+  }
+  close(g.fx,start.fx);close(g.fy,start.fy);
+});
+
+test('a free pan cannot be undone by repeated shoreline matches',()=>{
+  const step=PetitCamera.tracker(),img=render(beach,26.68,135.15,picked);
+  let g={...picked,flowerPin:false,flower:true,fx:30.68,fy:139.15};
+  for(let i=0;i<5;i++)g=step(map,img,g,area,.5).next;
+  close(g.fx,30.68);close(g.fy,139.15);
+});
+
+test('a normal automatic fit retains single-axis registration on a straight southern beach',()=>{
+  const img=render([[94,136],[113,136]],101,134);
+  const result=PetitCamera.tracker()(map,img,{...camera,shoreKind:'object',fx:101.5,fy:133.3},area,.5);
+  close(result.next.fx,101.5);close(result.next.fy,134);
+});
+
+function lines(...rows){
+  const img=render([],0,0);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++)
+    img.data.set(rows.includes(y)?[128,146,131,255]:[126,92,142,255],(x+y*width)*4);
+  return img;
+}
+test('one confirmed zone line recovers depth only, independent of display grid',()=>{
+  for(const doc of [map,PetitMaps.planet('tafa')])for(const basis of [0,.5]){
+    const step=PetitCamera.tracker(),img=lines(164);
+    let g={...picked,angle:0,fx:32.8,fy:141.5};
+    g=step(doc,img,g,area,basis).next;
+    close(g.fy,141.5);
+    g=step(doc,img,g,area,basis).next;
+    close(g.fx,32.8);close(g.fy,137.5);
+  }
+});
+test('ambiguous parallel lines and distant periodic repeats do not shift a pin',()=>{
+  for(const [image,fy] of [[lines(164,200),132],[lines(164),130]]){
+    const step=PetitCamera.tracker();
+    let g={...picked,angle:0,fx:32.8,fy};
+    for(let n=0;n<4;n++)g=step(map,image,g,area,.5).next;
+    close(g.fx,32.8);close(g.fy,fy);
+  }
+});
+
+test('a stationary zone boundary rejects false sideways flow on the return leg',()=>{
+  function movingSand(pan){
+    const img=render([],0,0);
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const u=x+pan;
+      const shade=((u*73+y*127+u*y*13)^(u*u*41+y*y*157))&63;
+      img.data.set(x===256?[135,185,136,255]:[90+shade,60+shade,100+shade,255],(x+y*width)*4);
+    }
+    return img;
+  }
+  const step=PetitCamera.tracker();
+  let g={...picked,angle:0,fx:33.5,fy:130};
+  g=step(map,movingSand(0),g,area,0).next;
+  for(const pan of [18,44,63,89]){
+    const result=step(map,movingSand(pan),g,area,0);
+    assert.ok(Math.abs(result.dx)>g.pitchX*.5,'expected apparent motion from the texture');
+    g=result.next;
+    close(g.fx,33.5);
+  }
 });
 
 const file=process.argv[2]||process.env.PERIMETER_QA;

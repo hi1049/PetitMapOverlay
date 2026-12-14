@@ -125,7 +125,7 @@
       out.push({position,hits,sum,score:sum-(radius>3?.12:.32)*distance});
     }
   }
-  function match(doc,g,image,wide=false){
+  function register(doc,g,image,scope){
     if(!doc?.templateId||!doc.zones||typeof doc.zones!=='object'||
       doc.width*doc.height!==doc.zones.length||!g||
       ![g.x,g.y,g.fx,g.fy,g.pitchX,g.pitchY,g.sw,g.sh,g.angle].every(Number.isFinite)||
@@ -139,13 +139,29 @@
     if(count<8||count<.55*strokes.length||groups[0].pairs+groups[1].pairs<4)return null;
     // Only search beyond the immediate neighbourhood for a substantial
     // two-axis staircase. A long straight beach does not identify a place.
-    if(wide&&(count<16||groups.some(t=>t.good.length<4)))return null;
+    const recover=scope==='south',wide=scope==='wide';
+    if(recover){
+      // At the dock a one-cell riser may contain only one visible dash.
+      // Require several distinct runs, even if the short axis is sparse.
+      if(count<14||groups.some(t=>t.good.length<2)||
+        !groups.some(({good},i)=>good.length>=10&&good.some(p=>Math.abs(p[i]-good[0][i])>.7)))return null;
+    }else if(wide&&(count<16||groups.some(t=>t.good.length<4)))return null;
     const prediction=[g.fx,g.fy],results=[];
     const modes=['object','terrain','grass'].includes(g.shoreKind)?[g.shoreKind]:['grass','object'];
-    for(const mode of modes)candidates(outline(doc,mode),groups,prediction,results,wide?24:2.6);
+    for(const mode of modes)candidates(outline(doc,mode),groups,prediction,results,recover?12:wide?24:2.6);
     results.sort((a,b)=>b.score-a.score);
     const best=results[0];
     if(!best||best.sum<.78*count||best.sum<8)return null;
+    // A different tool can present a similar contour a whole zone away.
+    // With the tool unknown a periodic zone line cannot undo that jump.
+    if(wide&&modes.length>1&&best.position.some((v,i)=>Math.abs(v-prediction[i])>=16))return null;
+    if(recover){
+      // A distant fix must be unique on both axes, without relying on the
+      // distance penalty to break ties between similar stretches of sand.
+      if(best.sum<.88*count||best.hits.some((n,i)=>n<Math.max(2,.7*groups[i].good.length))||
+        results.some(q=>q!==best&&best.sum-q.sum<2.5))return null;
+      return {fx:best.position[0],fy:best.position[1],confidence:best.sum/count};
+    }
     const position=prediction.slice();
     let axes=0;
     for(let i=0;i<2;i++){
@@ -162,5 +178,68 @@
     if(!axes)return null;
     return {fx:position[0],fy:position[1],confidence:Math.min(1,best.sum/count)*(axes===1?.9:1)};
   }
-  globalThis.PetitPerimeter={match};
+  function match(doc,g,image,wide=false){
+    return register(doc,g,image,wide?'wide':'local');
+  }
+
+  // Item mode outlines the active 16 × 16 zone in green. Its edges keep
+  // providing a reference on the way inland, after the beach leaves view.
+  // Vote in ground coordinates so perspective and camera roll do not split
+  // one line across several bins. The camera pose is centred on the image.
+  function zoneLines(doc,g,{width:w,height:h,data}){
+    const a=g.angle*rad,c=Math.cos(a),s=Math.sin(a);
+    const px=g.pitchX*w/g.sw,py=g.pitchY*h/g.sh;
+    if(Math.min(px,py)<9||Math.abs(g.skew||0)>.5||w<64||h<64)return {};
+    const columns=new Uint16Array(w),rows=new Uint16Array(h);
+    // A thin overlay brightens green against similar backgrounds on its
+    // two sides. Reject white grid lines, tree silhouettes and the toolbars.
+    function ridge(i,step,green,chroma){
+      const l=i-3*step,r=i+3*step;
+      return green>data[i-step]&&green>=data[i+step]&&
+        green-data[l]>=14&&green-data[r]>=14&&
+        chroma>2*data[l]-data[l-1]-data[l+1]+20&&
+        chroma>2*data[r]-data[r-1]-data[r+1]+20&&
+        Math.abs(data[l]-data[r])+Math.abs(data[l-1]-data[r-1])+Math.abs(data[l+1]-data[r+1])<65;
+    }
+    for(let y=Math.ceil(.12*h);y<.78*h;y++)for(let x=Math.ceil(.04*w);x<.92*w;x++){
+      const i=(x+y*w)*4+1,green=data[i];
+      if(green<68||green>200||green<data[i-1]-8||green<data[i+1]-18)continue;
+      const chroma=2*green-data[i-1]-data[i+1];
+      const vertical=ridge(i,4,green,chroma),horizontal=ridge(i,4*w,green,chroma);
+      if(!vertical&&!horizontal)continue;
+      const dx=x+.5-w/2,dy=y+.5-h/2,v=dy*c-dx*s,z=1+(g.perspective||0)*v/py;
+      if(vertical)columns[Math.floor(w/2+(dx*c+dy*s)/z)]++;
+      if(horizontal)rows[Math.floor(h/2+v/z)]++;
+    }
+    function correction(votes,pitch,origin,center){
+      let best=0,index=0;
+      for(let i=1;i<votes.length-1;i++){
+        const n=votes[i-1]+votes[i]+votes[i+1];
+        if(n>best){best=n;index=i}
+      }
+      if(best<h*.155||!Number.isFinite(origin))return;
+      const line=index+.5+(votes[index+1]-votes[index-1])/best;
+      // Both sides of the same zone can be visible. A competing line at a
+      // different phase is ambiguous, even if it persists across frames.
+      for(let i=1;i<votes.length-1;i++){
+        if(Math.abs(i-index)<=3||votes[i-1]+votes[i]+votes[i+1]<best*.85)continue;
+        if(Math.abs(fraction((i+.5-line)/(16*pitch))*16)>.2)return;
+      }
+      const distance=(line-votes.length/2)/pitch;
+      // The boundary uses furniture coordinates even when the user displays
+      // terrain coordinates. Near half a zone the nearest repeat is ambiguous.
+      const delta=16*fraction((origin+.5-center-distance)/16);
+      if(Math.abs(delta)>6.75||Math.abs(delta)>2.25&&best<h*.27)return;
+      return delta;
+    }
+    return {fx:correction(columns,px,doc.originX,g.fx),fy:correction(rows,py,doc.originY,g.fy)};
+  }
+  function south(doc,g,image){
+    // Prefer an unambiguous contour, which can recover more than half a
+    // zone. A zone line alone may only correct its perpendicular axis.
+    const fit=g.fy>=doc.height-16&&register(doc,g,image,'south');
+    if(fit)return {fx:fit.fx-g.fx,fy:fit.fy-g.fy};
+    return zoneLines(doc,g,image);
+  }
+  globalThis.PetitPerimeter={match,south};
 })();

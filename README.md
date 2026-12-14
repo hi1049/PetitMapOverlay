@@ -2,7 +2,7 @@
 
 쁘띠 메이커에서 설계한 지형을 쁘띠플래닛에 옮길 때, **도면을 게임 화면에 겹쳐 놓고 한 칸씩 확인**할 수 있습니다. 중앙 광장의 꽃무늬에 도면을 맞추고 **자동 추적**을 켜면 카메라를 따라 도면도 움직입니다. 지형과 아이템은 게임 안에서 직접 배치합니다.
 
-**[Windows용 ZIP 다운로드](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [브라우저용 HTML 다운로드](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [사용법](docs/웹%20사용법.md) · [첫 릴리스 안내](docs/releases/v1.0.0.md) · [릴리스 목록](https://github.com/hi1049/PetitMapOverlay/releases)
+**[Windows용 ZIP 다운로드](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [브라우저용 HTML 다운로드](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [사용법](docs/웹%20사용법.md) · [v1.0.1 변경 사항](docs/releases/v1.0.1.md) · [릴리스 목록](https://github.com/hi1049/PetitMapOverlay/releases)
 
 ![Hexia 남서쪽 해안에 사과나무와 바닥재, 강을 배치한 쁘띠 맵 오버레이 편집 화면](docs/지형-편집.png)
 

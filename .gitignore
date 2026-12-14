@@ -1,0 +1,42 @@
+# Internal correspondence and local release preparation
+/local-only/
+/문의 메일/
+/라이선스 검토.md
+/dist/
+*.eml
+*.msg
+
+# The HTML and Windows binaries are built from web/ and src/.
+/PetitOverlay.html
+*.exe
+*.pdb
+*.zip
+bin/
+obj/
+node_modules/
+coverage/
+test-results/
+playwright-report/
+
+# Local plans, recordings and editor settings
+*.petit.json
+*.maker.json
+*.planet
+*.mp4
+*.mov
+*.webm
+*.rgb
+*.rgb24
+*.log
+*.tmp
+.env
+.env.*
+*.pfx
+*.key
+*.pem
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

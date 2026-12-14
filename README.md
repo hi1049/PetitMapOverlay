@@ -1,5 +1,7 @@
 # 쁘띠 맵 오버레이 | Petit Map Overlay
 
+**한국어** · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
+
 쁘띠 메이커에서 설계한 지형을 쁘띠플래닛에 옮길 때, **도면을 게임 화면에 겹쳐 놓고 한 칸씩 확인**할 수 있습니다. 중앙 광장의 꽃무늬에 도면을 맞추고 **자동 추적**을 켜면 카메라를 따라 도면도 움직입니다. 지형과 아이템은 게임 안에서 직접 배치합니다.
 
 **[Windows용 ZIP 다운로드](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [브라우저용 HTML 다운로드](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [사용법](docs/웹%20사용법.md) · [v1.0.1 변경 사항](docs/releases/v1.0.1.md) · [릴리스 목록](https://github.com/hi1049/PetitMapOverlay/releases)
@@ -10,8 +12,8 @@
 
 | 원하는 작업 | 실행 방법 |
 | --- | --- |
-| 게임 위에 투명 도면을 띄우고 게임을 직접 조작하기 | Windows 64비트에서 `PetitOverlayWeb.zip`의 압축을 풀고 **`PetitOverlayWeb.exe`**를 실행하세요. .NET Framework 4.8이 필요합니다. |
-| 지도를 편집하거나 공유 화면과 비교하기 | **`PetitOverlay.html`**을 Chrome 또는 Edge에서 여세요. 참고용 미니 창도 사용할 수 있습니다. |
+| 게임 위에 투명 도면을 띄우고 게임을 직접 조작하기 | Windows 64비트에서 `PetitOverlayWeb.zip`의 압축을 풀고 `PetitOverlayWeb.exe`를 실행하세요. .NET Framework 4.8이 필요합니다. |
+| 지도를 편집하거나 공유 화면과 비교하기 | `PetitOverlay.html`을 Chrome 또는 Edge에서 여세요. 참고용 미니 창도 사용할 수 있습니다. |
 
 처음에는 **Hexia**가 열립니다. 게임에서 사용하는 행성이 **Taffeh**라면 왼쪽 위에서 바꾸세요. [쁘띠 메이커](https://petitmaker.cc/)에서 작업한 지도는 **Save and share → Keep working**으로 전체 지도 JSON을 내보낸 뒤 **지도 열기**로 불러옵니다.
 

@@ -4,7 +4,7 @@
 
 在《星布谷地》（Petit Planet）重現 PetitMaker 設計的地形時，你可以用 Petit Map Overlay **把圖紙疊在遊戲畫面上，逐格比對**。將圖紙對準中央廣場的花紋，開啟**自動追蹤**，圖紙就會跟著鏡頭移動。地形和物品仍由你在遊戲中親手布置。
 
-**[下載 Windows 版 ZIP](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [下載瀏覽器版 HTML](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [使用說明（韓文）](docs/웹%20사용법.md) · [v1.0.1 更新內容（韓文）](docs/releases/v1.0.1.md) · [歷次版本](https://github.com/hi1049/PetitMapOverlay/releases)
+**[下載 Windows 版 ZIP](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [下載瀏覽器版 HTML](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [使用說明](docs/zh-TW/guide.md) · [v1.0.1 更新內容](docs/zh-TW/releases/v1.0.1.md) · [v1.0.0](docs/zh-TW/releases/v1.0.0.md) · [歷次版本](https://github.com/hi1049/PetitMapOverlay/releases)
 
 ![Petit Map Overlay 編輯畫面，顯示 Hexia 西南海岸的蘋果樹、地板和河流](docs/지형-편집.png)
 
@@ -33,7 +33,7 @@
 
 ![十字準線對準中央廣場圓形花紋的正中央](docs/중앙-광장.png)
 
-如果圖紙偏了半格，請確認遊戲和圖紙選用的是同一種工具。物品和地板使用一套網格，山地和河流則使用另一套。也可以參閱[位置偏移時的檢查項目（韓文）](docs/웹%20사용법.md#위치가-어긋날-때)。
+如果圖紙偏了半格，請確認遊戲和圖紙選用的是同一種工具。物品和地板使用一套網格，山地和河流則使用另一套。也可以參閱[位置偏移時的檢查項目](docs/zh-TW/guide.md#位置對不準時)。
 
 </details>
 
@@ -43,7 +43,7 @@
 2. 在**移動區域**中確認自動選取的範圍。你可以在左圖拖曳，重新選取範圍。若想保留原本的區域，請選擇**複製**。
 3. 在右圖點選要放置的位置，用方向鍵微調後，點選**套用**。地形、水域、物品和地板會一起移動。按 **Ctrl + Z** 即可一次復原。
 
-[區域選取與放置檢查說明（韓文）](docs/웹%20사용법.md#구역-옮기기)
+[區域選取與放置檢查說明](docs/zh-TW/guide.md#移動區域)
 
 ## 編輯與儲存
 
@@ -68,12 +68,12 @@
 .\web\build.ps1 -Package
 ```
 
-建置完成後，根目錄會出現 `PetitOverlay.html`、`PetitOverlayWeb.exe` 和 `PetitOverlayWeb.zip`。若已安裝 Node.js 24，可執行 `.\tests\verify.ps1` 進行基本檢查。[其他檢查與建置方式（韓文）](docs/웹%20사용법.md#소스에서-빌드하고-검사하기) · [舊版桌面應用程式說明（韓文）](docs/사용법.md)
+建置完成後，根目錄會出現 `PetitOverlay.html`、`PetitOverlayWeb.exe` 和 `PetitOverlayWeb.zip`。若已安裝 Node.js 24，可執行 `.\tests\verify.ps1` 進行基本檢查。[其他檢查與建置方式](docs/zh-TW/guide.md#從原始碼建置與測試) · [舊版桌面應用程式說明](docs/zh-TW/desktop.md)
 
 ## 專案與資料來源
 
 這是玩家為非商業用途開發的非官方工具。本專案與 HoYoverse 及 PetitMaker 團隊均無合作關係，也未獲任一方正式認可。遊戲更新或鏡頭角度改變可能造成位置偏差，實際放置前請先確認網格是否對齊。
 
-[PetitMaker](https://github.com/Stry233/PetitMaker) 團隊已同意我們將該團隊擁有權利的地圖與物品轉換資料收錄在本工具中，並隨本工具免費散布，限非商業用途。遊戲相關權利歸各權利人所有。資料涵蓋範圍與本專案自有程式碼的使用條件，請參閱[資料來源與權利說明（韓文）](docs/자료%20출처.md)。
+[PetitMaker](https://github.com/Stry233/PetitMaker) 團隊已同意我們將該團隊擁有權利的地圖與物品轉換資料收錄在本工具中，並隨本工具免費散布，限非商業用途。遊戲相關權利歸各權利人所有。資料涵蓋範圍與本專案自有程式碼的使用條件，請參閱[資料來源與權利說明](docs/zh-TW/credits.md)。
 
 © COGNOSPHERE · Copyright 2026 PetitMaker contributors

@@ -4,7 +4,7 @@
 
 PetitMaker で設計した地形を『プチプラネット』で再現するときに、**図面をゲーム画面に重ねて、1マスずつ位置を確認**できます。中央広場の花模様に図面を合わせて**自動追従**をオンにすると、カメラに合わせて図面も動きます。実際の地形づくりとアイテムの配置は、ゲーム内でプレイヤー自身が行います。
 
-**[Windows 版 ZIP をダウンロード](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [ブラウザー版 HTML をダウンロード](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [使い方（韓国語）](docs/웹%20사용법.md) · [v1.0.1 の変更点（韓国語）](docs/releases/v1.0.1.md) · [リリース一覧](https://github.com/hi1049/PetitMapOverlay/releases)
+**[Windows 版 ZIP をダウンロード](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [ブラウザー版 HTML をダウンロード](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [使い方](docs/ja/guide.md) · [v1.0.1 の変更点](docs/ja/releases/v1.0.1.md) · [v1.0.0](docs/ja/releases/v1.0.0.md) · [リリース一覧](https://github.com/hi1049/PetitMapOverlay/releases)
 
 ![Hexia の南西の海岸にリンゴの木と床材を配置し、川を作った Petit Map Overlay の編集画面](docs/지형-편집.png)
 
@@ -33,7 +33,7 @@ Windows でゲーム画面に図面を重ねるには、**図面を表示**を�
 
 ![中央広場の丸い模様の中心に十字線を合わせた図面](docs/중앙-광장.png)
 
-半マスずれる場合は、ゲームと図面で同じツールを選んでください。アイテム・床材と山地・川では、グリッドの位置が異なります。[位置がずれたときの確認事項（韓国語）](docs/웹%20사용법.md#위치가-어긋날-때)もご覧ください。
+半マスずれる場合は、ゲームと図面で同じツールを選んでください。アイテム・床材と山地・川では、グリッドの位置が異なります。[位置がずれたときの確認事項](docs/ja/guide.md#位置がずれるとき)もご覧ください。
 
 </details>
 
@@ -43,7 +43,7 @@ Windows でゲーム画面に図面を重ねるには、**図面を表示**を�
 2. **範囲を移動**で、自動選択された範囲を確認します。左のマップ上でドラッグすると範囲を選び直せます。元の場所にも残す場合は**コピー**を選びます。
 3. 右のマップで配置先をクリックし、矢印キーで位置を調整してから**適用**をクリックします。地形、水路、アイテム、床材がまとめて移動します。**Ctrl + Z** で一度に元に戻せます。
 
-[範囲の選択と配置チェックの使い方（韓国語）](docs/웹%20사용법.md#구역-옮기기)
+[範囲の選択と配置チェックの使い方](docs/ja/guide.md#範囲を移動)
 
 ## 編集と保存
 
@@ -70,12 +70,12 @@ Windows でゲーム画面に図面を重ねるには、**図面を表示**を�
 
 リポジトリのルートに `PetitOverlay.html`、`PetitOverlayWeb.exe`、`PetitOverlayWeb.zip` が生成されます。Node.js 24 がインストールされていれば、`.\tests\verify.ps1` で基本的なテストを実行できます。
 
-[追加のテストとビルド手順（韓国語）](docs/웹%20사용법.md#소스에서-빌드하고-검사하기) · [従来のデスクトップアプリの使い方（韓国語）](docs/사용법.md)
+[追加のテストとビルド手順](docs/ja/guide.md#ソースからビルドしてテストする) · [従来のデスクトップアプリの使い方](docs/ja/desktop.md)
 
 ## プロジェクトと資料の出典
 
 Petit Map Overlay は、ファンが非営利目的で開発した非公式ツールです。HoYoverse および PetitMaker チームとの提携関係はなく、両者の公認を受けたプロジェクトではありません。ゲームのアップデートやカメラの角度によって位置がずれることがあります。実際に配置する前にグリッドを確認してください。
 
-[PetitMaker](https://github.com/Stry233/PetitMaker) チームから、同チームが権利を持つマップとアイテムの変換データを本ツールに同梱し、非営利目的で無償配布する許可を得ています。ゲームに関する権利は各権利者に帰属します。対象となる資料の範囲と本プロジェクト独自のコードの利用条件は、[資料の出典と権利について（韓国語）](docs/자료%20출처.md)をご覧ください。
+[PetitMaker](https://github.com/Stry233/PetitMaker) チームから、同チームが権利を持つマップとアイテムの変換データを本ツールに同梱し、非営利目的で無償配布する許可を得ています。ゲームに関する権利は各権利者に帰属します。対象となる資料の範囲と本プロジェクト独自のコードの利用条件は、[資料の出典と権利について](docs/ja/credits.md)をご覧ください。
 
 © COGNOSPHERE · Copyright 2026 PetitMaker contributors

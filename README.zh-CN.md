@@ -4,7 +4,7 @@
 
 想在《星布谷地》中搭建用 PetitMaker 设计的地形？用 Petit Map Overlay 可以**把图纸叠加在游戏画面上，逐格对照**。将图纸与中央广场的花纹对齐，开启**自动跟踪**，图纸就会跟随游戏镜头移动。地形改造和物品摆放仍由你在游戏中手动完成。
 
-**[下载 Windows 版 ZIP](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [下载浏览器版 HTML](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [使用指南（韩文）](docs/웹%20사용법.md) · [v1.0.1 更新说明（韩文）](docs/releases/v1.0.1.md) · [所有版本](https://github.com/hi1049/PetitMapOverlay/releases)
+**[下载 Windows 版 ZIP](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [下载浏览器版 HTML](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [使用指南](docs/zh-CN/guide.md) · [v1.0.1 更新说明](docs/zh-CN/releases/v1.0.1.md) · [v1.0.0](docs/zh-CN/releases/v1.0.0.md) · [所有版本](https://github.com/hi1049/PetitMapOverlay/releases)
 
 ![Petit Map Overlay 编辑界面，Hexia 西南海岸上有苹果树、铺好的地板和河流](docs/지형-편집.png)
 
@@ -33,7 +33,7 @@
 
 ![十字线对准中央广场圆形图案的正中心](docs/중앙-광장.png)
 
-如果图纸总是偏移半格，请在游戏和图纸中选择相同的工具。物品和地板使用家具网格，山地和河流使用地形网格。另请参阅[位置偏移时的排查方法（韩文）](docs/웹%20사용법.md#위치가-어긋날-때)。
+如果图纸总是偏移半格，请在游戏和图纸中选择相同的工具。物品和地板使用家具网格，山地和河流使用地形网格。另请参阅[位置偏移时的排查方法](docs/zh-CN/guide.md#位置偏移时如何调整)。
 
 </details>
 
@@ -43,7 +43,7 @@
 2. 在**移动区域**窗口中检查自动选取的范围。可以在第一张地图上拖动鼠标重新框选。如果想保留原来的区域，请选择**复制**。
 3. 在第二张地图上点击目标位置，用方向键微调后点击**应用**。地形、水域、物品和地板会一起移动。按 **Ctrl + Z** 即可撤销整次操作。
 
-[区域选取与放置检查指南（韩文）](docs/웹%20사용법.md#구역-옮기기)
+[区域选取与放置检查指南](docs/zh-CN/guide.md#移动区域)
 
 ## 编辑与保存
 
@@ -70,12 +70,12 @@
 
 构建完成后，根目录下会生成 `PetitOverlay.html`、`PetitOverlayWeb.exe` 和 `PetitOverlayWeb.zip`。如果已安装 Node.js 24，可运行 `.\tests\verify.ps1` 进行基本检查。
 
-[更多检查与构建方法（韩文）](docs/웹%20사용법.md#소스에서-빌드하고-검사하기) · [旧版桌面应用指南（韩文）](docs/사용법.md)
+[更多检查与构建方法](docs/zh-CN/guide.md#从源码构建和测试) · [旧版桌面应用指南](docs/zh-CN/desktop.md)
 
 ## 项目与资料来源
 
 这是玩家出于非商业目的开发的非官方工具。本项目不隶属于 HoYoverse 或 PetitMaker 团队，也未获得任何一方的官方认可。游戏更新或镜头角度变化可能导致位置偏差，请在实际放置前核对网格。
 
-[PetitMaker](https://github.com/Stry233/PetitMaker) 团队已允许本工具收录该团队拥有权利的地图和物品转换数据，并允许将这些数据随工具一起免费分发，仅限非商业用途。游戏相关权利归各自的权利人所有。资料范围及本项目自有代码的使用条件详见[资料来源与权利说明（韩文）](docs/자료%20출처.md)。
+[PetitMaker](https://github.com/Stry233/PetitMaker) 团队已允许本工具收录该团队拥有权利的地图和物品转换数据，并允许将这些数据随工具一起免费分发，仅限非商业用途。游戏相关权利归各自的权利人所有。资料范围及本项目自有代码的使用条件详见[资料来源与权利说明](docs/zh-CN/credits.md)。
 
 © COGNOSPHERE · Copyright 2026 PetitMaker contributors

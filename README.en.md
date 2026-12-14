@@ -4,7 +4,7 @@
 
 To recreate a PetitMaker design in Petit Planet, **overlay your plan on the game and check it one cell at a time**. Align the plan with the flower in the central plaza, then turn on **Auto-track** so the plan follows the game camera. You shape the terrain and place items yourself in the game.
 
-**[Download the Windows ZIP](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [Download the browser HTML](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [User guide (Korean)](docs/웹%20사용법.md) · [What’s new in v1.0.1 (Korean)](docs/releases/v1.0.1.md) · [All releases](https://github.com/hi1049/PetitMapOverlay/releases)
+**[Download the Windows ZIP](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlayWeb.zip)** · [Download the browser HTML](https://github.com/hi1049/PetitMapOverlay/releases/latest/download/PetitOverlay.html) · [User guide](docs/en/guide.md) · [What’s new in v1.0.1](docs/en/releases/v1.0.1.md) · [v1.0.0](docs/en/releases/v1.0.0.md) · [All releases](https://github.com/hi1049/PetitMapOverlay/releases)
 
 ![Petit Map Overlay editor showing apple trees, flooring and a river on the southwest coast of Hexia](docs/지형-편집.png)
 
@@ -33,7 +33,7 @@ The flower can be anywhere on your screen. Find the point in the game that match
 
 ![Crosshairs marking the center of the circular flower pattern in the central plaza](docs/중앙-광장.png)
 
-If the plan is off by half a cell, select the same tool in the game and the overlay. **Items** and **Flooring** use a different grid from **Mountains** and **Rivers**. See [Troubleshooting alignment (Korean)](docs/웹%20사용법.md#위치가-어긋날-때).
+If the plan is off by half a cell, select the same tool in the game and the overlay. **Items** and **Flooring** use a different grid from **Mountains** and **Rivers**. See [Troubleshooting alignment](docs/en/guide.md#troubleshooting-alignment).
 
 </details>
 
@@ -43,7 +43,7 @@ If the plan is off by half a cell, select the same tool in the game and the over
 2. In **Move area**, check the selection on the first map. Drag to change the selection. Choose **Copy** to keep the original area intact.
 3. Click the destination on the second map, fine-tune the position with the arrow keys and click **Apply**. Terrain, waterways, items and flooring move together. Press **Ctrl + Z** to undo the entire move.
 
-[Selecting an area and checking placement (Korean)](docs/웹%20사용법.md#구역-옮기기)
+[Selecting an area and checking placement](docs/en/guide.md#move-an-area)
 
 ## Edit and save
 
@@ -70,12 +70,12 @@ Download the repository and open `web/index.html` to use the browser editor. To 
 
 The build creates `PetitOverlay.html`, `PetitOverlayWeb.exe` and `PetitOverlayWeb.zip` in the repository root. With Node.js 24 installed, run `.\tests\verify.ps1` for the basic checks.
 
-[Build instructions and additional tests (Korean)](docs/웹%20사용법.md#소스에서-빌드하고-검사하기) · [Legacy desktop app guide (Korean)](docs/사용법.md)
+[Build instructions and additional tests](docs/en/guide.md#build-and-test-from-source) · [Legacy desktop app guide](docs/en/desktop.md)
 
 ## About the project and its data
 
 Petit Map Overlay is an unofficial, noncommercial fan project. It is neither affiliated with nor officially endorsed by HoYoverse or the PetitMaker team. Game updates and camera angles can affect alignment, so check the grid before placing anything.
 
-The [PetitMaker](https://github.com/Stry233/PetitMaker) team gave permission to include the converted map and item data they own in this tool and distribute the tool free of charge for noncommercial use. Game-related rights remain with their respective owners. See [Data sources and rights (Korean)](docs/자료%20출처.md) for the scope of that permission and the terms for this project’s own code.
+The [PetitMaker](https://github.com/Stry233/PetitMaker) team gave permission to include the converted map and item data they own in this tool and distribute the tool free of charge for noncommercial use. Game-related rights remain with their respective owners. See [Data sources and rights](docs/en/credits.md) for the scope of that permission and the terms for this project’s own code.
 
 © COGNOSPHERE · Copyright 2026 PetitMaker contributors

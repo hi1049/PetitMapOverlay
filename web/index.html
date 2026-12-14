@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src https://api.github.com/repos/hi1049/PetitMapOverlay/releases/latest; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>쁘띠 맵 오버레이</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%231c8b73' d='M1 25L20 15L39 25L20 35Z'/%3E%3Cpath fill='%235de6af' d='M1 15L20 5L39 15L20 25Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header>
+  <div class="title"><svg viewBox="0 0 38 40" aria-hidden="true"><path fill="#105e50" d="M1 26 19 36 37 26 37 30 19 40 1 30Z"/><path fill="#239e7d" d="M1 18 19 28 37 18 37 22 19 32 1 22Z"/><path fill="#61d69d" d="M1 12 19 2 37 12 19 22Z"/><path fill="#15735e" d="M11 12 19 7 27 12 19 17Z"/></svg>
+    <h1>쁘띠 맵 오버레이</h1><span id="badge">WEB</span>
+  </div>
+  <div class="row"><button id="help" class="plain" aria-label="사용법" data-icon="help" title="사용법"><span>사용법</span></button><button id="create" data-icon="plus">새 지형</button><button id="save" data-icon="download" title="아이템과 바닥재를 포함한 전체 도면 JSON 저장">도면 저장</button><button id="maker" title="쁘띠 메이커에서 열 수 있는 v3 지도 JSON">메이커용 저장</button><button id="png" title="배경을 제외한 투명 도면 저장">PNG 저장</button><button id="open" class="primary" data-icon="folder">지도 열기</button></div>
+  <label class="language">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M2.5 12h19"/></svg>
+    <select id="language" aria-label="언어 선택" title="언어 선택" translate="no">
+      <option lang="ko" value="ko">한국어</option>
+      <option lang="en" value="en">English</option>
+      <option lang="ja" value="ja">日本語</option>
+      <option lang="zh-CN" value="zh-CN">简体中文</option>
+      <option lang="zh-TW" value="zh-TW">繁體中文</option>
+    </select>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+  </label>
+</header>
+<main>
+ <section id="planetBar" class="between">
+  <h2 id="planetLabel">행성 선택</h2>
+  <div id="planetSwitch" class="segment" role="group" aria-labelledby="planetLabel">
+    <button data-world="hexia" title="Hexia 기본 지형 열기">Hexia</button>
+    <button data-world="tafa" title="Taffeh 기본 지형 열기">Taffeh</button>
+  </div>
+ </section>
+ <aside>
+  <section class="selector">
+    <div class="between"><h2>작업 구역</h2><button id="all" class="text">전체 선택</button></div>
+    <div class="mini"><canvas tabindex="0" id="mini" aria-label="지도. 클릭해 구역을 선택하거나 드래그해 직사각형을 지정하세요"></canvas></div>
+    <div class="between mapline"><strong id="region"></strong><span id="cursor"></span></div>
+    <div class="segment tiny" id="snap"><button data-snap="8">8칸</button><button data-snap="16">16칸</button><button data-snap="32">32칸</button><button data-snap="64">64칸</button><button id="world" aria-pressed="true">전체</button></div>
+    <div class="between" id="references"><button class="text" id="dock">남서 해안 · 부두</button><button class="text" id="ocean" aria-pressed="false">외해 포함</button></div>
+    <button id="centerPoint" class="text" aria-pressed="false" title="미리보기 중앙 십자선 켜기 또는 끄기" hidden></button>
+    <p id="mapHint">전체에서 지점을 누르면 그곳으로 이동합니다.</p>
+  </section>
+  <section>
+    <div class="between"><h2>지형 표시</h2><span id="qty"></span></div>
+    <div class="segment" id="mode"><button data-mode="overview">종합</button><button data-mode="land">쌓기</button><button data-mode="water">물길</button></div>
+    <div class="between step" id="step"><span>작업 층</span><div class="row"><button id="prev" aria-label="아래층" data-icon="minus"></button><b id="level"></b><button id="next" aria-label="위층" data-icon="plus"></button></div></div>
+    <div class="between alpha"><label for="alpha" title="배경 이미지와 창 미리보기, 게임 위 도면에 적용합니다.">오버레이 불투명도</label><output for="alpha" id="percent"></output></div>
+    <input id="alpha" type="range" min="12" max="100" value="76">
+    <div class="between switches" id="layers"><label><input type="checkbox" id="base" checked><i></i>바탕</label><label><input id="items" type="checkbox" checked><i></i>아이템</label><label><input id="floors" type="checkbox" checked><i></i>바닥재</label></div>
+    <div class="between switches"><label><input type="checkbox" id="grid" checked><i></i>격자</label><label><input id="numbers" type="checkbox"><i></i>층 번호</label><button class="text" id="gridType" title="가구와 지형의 격자는 반 칸 차이가 납니다.">지형 기준</button></div>
+  </section>
+  <section class="bottom">
+    <div id="desk" hidden>
+      <div class="between"><h2>게임 위 도면</h2><small id="hoststate">연결 중</small></div>
+      <div class="row deskActions"><button id="live" class="primary" data-icon="layers">도면 띄우기</button><button id="hideWin" title="게임 위 도면 숨기기" aria-label="게임 위 도면 숨기기" data-icon="hide" disabled></button></div>
+      <div class="between"><button id="resetWin" class="text">도면 위치 초기화</button><button id="quit" class="text">연결 종료</button></div>
+      <p id="shortcuts"></p>
+    </div>
+    <div id="browser">
+      <button id="pip" class="primary wide" data-icon="pip">미니 창 열기</button>
+      <p id="pipTip">다른 창 위에 참고 도면을 작게 띄웁니다.</p>
+    </div>
+  </section>
+ </aside>
+ <article>
+  <div class="toptools">
+  <div class="bar">
+    <div class="file"><strong id="name"></strong><span id="meta"></span></div>
+    <div class="row">
+      <button id="edit" class="dark" data-icon="pen">지도 편집</button>
+      <button id="image" class="dark" data-icon="image" title="배경 이미지 열기">배경 이미지</button>
+      <button id="share" class="dark" data-icon="share" title="창을 골라 브라우저에서 도면과 겹쳐 보기">창 미리보기</button>
+      <button id="hold" class="dark" title="3초 동안 게임으로 돌아가 격자를 표시하세요" hidden>3초 뒤 고정</button>
+      <button id="clear" class="dark" data-icon="close" title="배경 닫기" hidden>배경 닫기</button>
+    </div>
+  </div>
+  <div class="calbar" id="calbar">
+    <div class="row">
+      <button id="auto" data-icon="fit" title="격자를 측정하고 광장과 남서 해안에서는 위치까지 맞춥니다">자동 맞춤</button>
+      <button id="center" aria-haspopup="dialog" class="dark" title="광장 꽃무늬 중심을 직접 찍어 좌표를 맞춥니다">중앙 좌표</button>
+      <label id="tracker" hidden title="자동 맞춤 후 켜면 게임 카메라의 이동에 맞춰 도면이 따라갑니다">
+          <input type="checkbox" id="tracking" aria-label="자동 추적">자동 추적
+          <span id="trackState" data-state="off" data-x="0" data-y="0" role="status"></span>
+        </label>
+    </div>
+    <div id="frameBar" class="row" hidden>
+      <span id="frameInfo" role="status"></span>
+      <button id="older" class="dark" title="더 이전의 화면으로 이동">‹ 이전 화면</button>
+      <button id="newer" class="dark" title="더 최근의 화면으로 이동">다음 화면 ›</button>
+    </div>
+    <div class="row inputs">
+      <label>한 칸 <input type="number" min="2" max="1024" step="0.01" id="pitchX" value="48" aria-label="가로 픽셀"></label>×<input type="number" min="2" max="1024" step="0.01" id="pitchY" value="48" aria-label="세로 픽셀"> px
+      <label>각도 <input type="number" min="-360" max="360" step="0.01" id="degrees" value="0" aria-label="회전 각도">°</label>
+      <button class="dark" id="apply">적용</button>
+    </div>
+  </div>
+  <div id="workbench">
+    <nav id="toolTabs" aria-label="지도 편집 도구">
+      <button data-tab="objects"><svg viewBox="0 0 24 24"><path d="M6 10V4h12v6M3 10h4v4h10v-4h4v8H3zm3 8v3m12-3v3"/></svg>아이템</button>
+      <button data-tab="floors"><svg viewBox="0 0 24 24"><path d="M12 3 2 10l10 7 10-7zM7 6.5l10 7m0-7-10 7M2 14l10 7 10-7"/></svg>바닥재</button>
+      <button data-tab="mountain"><svg viewBox="0 0 24 24"><path d="m2 19 8-15 5 9 3-5 5 11zM7 10l3 2 3-2"/></svg>산악 지형</button>
+      <button data-tab="river"><svg viewBox="0 0 24 24"><path d="M2 7q3 3 6 0t6 0 7 0M2 12q3 3 6 0t6 0 7 0M2 17q3 3 6 0t6 0 7 0"/></svg>강</button>
+      <button id="relocate" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-4-4 4 4-4 4M6 8l-4 4 4 4m6-14v20m-4-4 4 4 4-4M8 6l4-4 4 4"/></svg>구역 옮기기</button>
+    </nav>
+    <span id="toolhint">도구를 선택하면 편집을 시작합니다.</span>
+    <div class="row" id="history" hidden>
+      <label><input type="checkbox" id="strict" checked>배치 검사</label>
+      <button id="undo" class="dark" title="실행 취소 · Ctrl+Z" aria-label="실행 취소">↶</button>
+      <button id="redo" class="dark" title="다시 실행 · Ctrl+Y" aria-label="다시 실행">↷</button>
+      <button id="resetMap" class="dark" aria-haspopup="dialog" title="고정 시설과 해안을 남기고 빈 지도로 만들기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 7 7m-4 3-5-5L14 3l7 7-10 10H7Zm4 0h11"/></svg>지도 초기화</button>
+    </div>
+  </div>
+  <div class="brushbar" id="brushbar" hidden>
+    <select id="brush" aria-label="지형 도구"><option value="height">높이 칠하기</option><option value="up">한 층 쌓기</option><option value="down">한 층 깎기</option><option value="erase">평지로</option><option value="round">둥근 모서리</option><option value="bevel">사선 모서리</option><option value="square">모서리 복원</option></select>
+    <select id="river" aria-label="강 도구" hidden><option value="water">강 만들기</option><option value="dry">물 지우기</option><option value="round">둥근 물가</option><option value="bevel">사선 물가</option><option value="square">물가 복원</option></select>
+    <select id="action" aria-label="아이템 동작" hidden><option value="put">놓기</option><option value="move">이동</option><option value="rotate">돌리기</option><option value="remove">지우기</option></select>
+    <button id="spin" class="dark" hidden title="놓을 아이템 회전 · Q">방향 0°</button>
+    <label id="heightControl">높이 <input id="raise" type="number" min="1" max="10" value="2">층</label>
+    <select id="brushSize" aria-label="브러시 크기"><option value="0">1 × 1칸</option><option value="1">3 × 3칸</option><option value="2">5 × 5칸</option><option value="3">7 × 7칸</option></select>
+    <select id="shape" aria-label="그리기 방식"><option value="stroke">브러시</option><option value="line">직선</option><option value="rect">사각형</option><option value="ellipse">타원</option></select>
+    <span id="brushHelp"></span>
+  </div>
+  <div id="shelf" hidden>
+    <div id="filters"><select id="group" aria-label="종류"></select><input id="search" type="search" placeholder="이름 검색" aria-label="이름 검색"></div>
+    <div id="products" role="group" aria-label="품목 목록"></div>
+    <button id="moreProducts" class="dark" title="다음 품목" aria-label="다음 품목">›</button>
+  </div>
+  </div>
+  <div id="stage" tabindex="0" aria-label="웹 미리보기. 모서리 네 점으로 도면의 원근을 맞추세요.">
+    <img id="photo" alt="" hidden><video id="video" muted playsinline hidden></video>
+    <canvas id="still" aria-label="격자 보정용 정지 화면" hidden></canvas>
+    <canvas id="map"></canvas><canvas id="handles"></canvas>
+    <div class="feedback">
+      <div id="saveReceipt" role="status" hidden>
+        <div><strong id="receiptName"></strong><span>다운로드가 끝나면 파일을 확인해 주세요.</span></div>
+        <button id="confirmSaved" class="primary">파일 확인 완료</button>
+        <button id="dismissReceipt" class="text" data-icon="close" aria-label="닫기"></button>
+      </div>
+      <div id="notice" role="status" hidden></div>
+    </div>
+    <div id="stamp" hidden></div>
+    <div class="floatbar">
+      <button id="smaller" data-icon="minus" title="축소" aria-label="축소"></button><button id="zoom" title="기본 크기로">100%</button><button data-icon="plus" id="larger" title="확대" aria-label="확대"></button>
+      <em></em><button id="leftTurn" data-icon="rotate" title="왼쪽으로 90도 회전" aria-label="왼쪽으로 90도 회전"></button><button id="turn" data-icon="rotate" title="오른쪽으로 90도 회전" aria-label="90도 회전"></button>
+      <button id="fit" data-icon="fit" title="미리보기 초기화" aria-label="미리보기 초기화"></button><em></em>
+      <button id="lock" data-icon="unlock">위치 고정</button>
+    </div>
+  </div>
+  <footer><div class="row" id="legend"></div><span id="tip">모서리로 원근 조절 · 휠로 확대 · Ctrl + 휠로 회전</span></footer>
+ </article>
+</main>
+<footer id="projectBar">
+  <a id="repoLink" href="https://github.com/hi1049/PetitMapOverlay" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-4 8-2 2a4.24 4.24 0 0 1-6-6l4-4a4.24 4.24 0 0 1 6 0m0-2 2-2a4.24 4.24 0 1 1 6 6l-4 4a4.24 4.24 0 0 1-6 0"/></svg>
+    github.com/hi1049/PetitMapOverlay
+  </a>
+  <div id="releaseInfo" class="row" data-state="checking">
+    <span id="appVersion">v1.0.0</span>
+    <span role="status"><span id="releaseStatus"></span><a id="releaseLink" href="https://github.com/hi1049/PetitMapOverlay/releases/latest" target="_blank" rel="noopener noreferrer" hidden></a></span>
+    <button class="plain" id="checkRelease" type="button" data-icon="rotate" title="업데이트 확인" aria-label="업데이트 확인"></button>
+  </div>
+</footer>
+<input hidden type="file" id="mapFile" accept=".json,.planet,.png,.jpg,.jpeg">
+<input hidden type="file" id="imageFile" accept=".png,.jpg,.jpeg">
+<dialog id="centerDialog" aria-labelledby="centerTitle">
+  <div class="between"><h2 id="centerTitle">중앙 좌표 맞추기</h2><button id="cancelCenter" class="plain" data-icon="close" aria-label="닫기"></button></div>
+  <div class="flowerCard">
+    <svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#fff9e3" stroke="#e6bd68" stroke-width="1.6"/>
+      <g fill="#eda441"><path d="M27 32Q12 21 27 11Q42 21 27 32M25 38Q11 37 11 25Q23 25 25 38M29 38Q43 37 43 25Q31 25 29 38"/></g>
+      <path d="M27 1v9m0 34v9M1 27h8m36 0h8" stroke="#176952" stroke-width="2"/><circle cx="27" cy="27" r="3" fill="#176952" stroke="#fff" stroke-width="1.5"/>
+    </svg>
+    <div><small>도면 기준점</small><strong>광장 꽃무늬 중심</strong><div id="originSummary"></div></div>
+  </div>
+  <p id="centerHint">아래 버튼을 누르고 미리보기에서 꽃무늬 중심을 찍으세요.</p>
+  <button id="pickOrigin" class="primary wide" type="button" aria-describedby="centerHint">위치 직접 찍기</button>
+</dialog>
+<dialog id="moveDialog" aria-labelledby="moveTitle">
+  <div class="between moveHead">
+    <h2 id="moveTitle">구역 옮기기</h2>
+    <div class="row">
+      <div class="segment" id="moveMode">
+        <button id="moveCut" aria-pressed="true">이동</button>
+        <button id="moveCopy" aria-pressed="false">복사</button>
+      </div>
+      <button id="moveImport" data-icon="folder">다른 JSON에서 가져오기</button>
+      <input id="moveFile" hidden type="file" accept=".json,.planet">
+    </div>
+  </div>
+  <div class="moveViews">
+    <section>
+      <div class="between"><h3><b>1</b><span>옮길 구역</span></h3><div class="row"><button class="text" id="moveCurrent" hidden>현재 지도</button><button class="text" id="moveAuto">자동 선택</button></div></div>
+      <p id="moveSource"></p>
+      <canvas id="moveFrom" tabindex="0" aria-label="드래그로 옮길 구역 선택"></canvas>
+      <div class="moveInputs">
+        <label>X<input id="moveX" type="number" min="0" step="1"></label>
+        <label>Y<input id="moveY" type="number" min="0" step="1"></label>
+        <label><span>가로</span><input id="moveW" type="number" min="1" step="1"></label>
+        <label><span>세로</span><input id="moveH" type="number" min="1" step="1"></label>
+      </div>
+    </section>
+    <section>
+      <div class="between"><h3><b>2</b><span>놓을 위치</span></h3><button class="text" id="moveHome">원래 좌표</button></div>
+      <p id="moveTarget"></p>
+      <canvas id="moveTo" tabindex="0" aria-label="누르거나 드래그해서 놓을 위치 선택"></canvas>
+      <div class="moveInputs">
+        <label>X<input id="placeX" type="number" min="0" step="1"></label>
+        <label>Y<input id="placeY" type="number" min="0" step="1"></label>
+        <span id="moveDelta"></span>
+      </div>
+    </section>
+  </div>
+  <div class="moveFlags">
+    <label><input id="moveCheck" type="checkbox" checked>배치 검사</label>
+    <label><input id="moveSupport" type="checkbox" checked>가장자리 받침 보완</label>
+    <label><input id="moveReplace" type="checkbox">겹치는 설치물 교체</label>
+    <span id="moveStats"></span>
+  </div>
+  <p id="moveHint"></p>
+  <div class="between moveBottom">
+    <strong id="moveStatus" role="status"></strong>
+    <div class="row"><button id="moveCancel">취소</button><button id="moveApply" class="primary" disabled>적용</button></div>
+  </div>
+</dialog>
+<dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetScope resetKeep">
+  <h2 id="resetTitle">빈 지도로 만들까요?</h2>
+  <p id="resetScope"><b>지도 전체</b>의 산을 1층 평지로 바꾸고 강과 호수, 배치한 아이템과 바닥재를 모두 지웁니다.</p>
+  <p id="resetKeep">광장, 모래사장, 해안선과 항구는 그대로 유지합니다. 초기화 후 <b>Ctrl + Z</b>로 한 번에 되돌릴 수 있습니다.</p>
+  <div class="row">
+    <button id="cancelReset" autofocus>취소</button>
+    <button id="confirmReset">빈 지도로 만들기</button>
+  </div>
+</dialog>
+<dialog id="newDialog">
+ <form id="newForm">
+  <div class="between"><h2>새 지형 만들기</h2><button type="button" id="cancelNew" class="plain" data-icon="close" aria-label="닫기"></button></div>
+  <div id="planets" class="row">
+    <button type="button" id="regular" data-planet="hexia"><canvas width="190" height="156"></canvas>Hexia</button>
+    <button type="button" data-planet="tafa"><canvas width="190" height="156"></canvas>Taffeh</button>
+  </div>
+  <div class="row" id="startType"><label><input type="radio" name="origin" value="original" checked>기본 지형</label><label><input type="radio" name="origin" value="flat" id="flat">평탄화</label></div>
+  <p id="newText">169 × 140칸 · 평탄화해도 해안선, 광장과 부두는 남습니다.</p>
+  <button type="submit" class="primary wide">편집 시작</button>
+ </form>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <form method="dialog">
+   <div class="between"><h2 id="guideTitle">광장에서 자동 추적 시작하기</h2><button data-icon="close" aria-label="닫기" class="plain"></button></div>
+   <ol class="quickSteps">
+    <li><b>자동 맞춤</b><span>게임에서 광장 꽃무늬가 보이게 한 뒤 게임 창을 공유하세요.</span></li>
+    <li><b>중앙 좌표</b><span>기준점은 광장 꽃무늬 중심으로 고정되어 있습니다.</span></li>
+    <li><b>위치 직접 찍기</b><span>멈춘 미리보기에서 꽃무늬 한가운데를 한 번 클릭하세요.</span></li>
+    <li><b>자동 추적</b><span>추적을 켜고 게임으로 돌아가면 도면이 카메라를 따라갑니다.</span></li>
+   </ol>
+   <p id="guideWeb" class="platformTip">게임 위에 투명 도면을 띄우려면 PetitOverlayWeb.exe를 실행하세요.</p>
+   <p id="guideDesktop" class="platformTip" hidden>도면 띄우기를 누른 뒤 게임 창에서 Ctrl + Alt + G로 고정하세요.</p>
+   <details id="moreHelp"><summary>연습 지도 · 개인정보 및 출처</summary>
+   <button type="button" class="text" id="demo">연습 지도 열기</button>
+   <p>지도와 공유 화면은 이 기기에서 처리합니다. 업데이트 확인 시 GitHub에 공개 릴리스 정보만 요청합니다.</p>
+   <p>비공식 개인용 도면 도구입니다. © COGNOSPHERE · Copyright 2026 PetitMaker contributors. 지형 측정값과 배치 규격은 <a href="https://github.com/Stry233/PetitMaker/tree/72de374d5780cd570ee7f1ae114aff2287ff2f9a" target="_blank" rel="noopener noreferrer">PetitMaker</a> 자료를 참고했습니다. <a href="https://github.com/Stry233/PetitMaker/blob/72de374d5780cd570ee7f1ae114aff2287ff2f9a/LICENSE" target="_blank" rel="noopener noreferrer">라이선스</a> · <a href="https://github.com/Stry233/PetitMaker/blob/72de374d5780cd570ee7f1ae114aff2287ff2f9a/docs/ASSET_LICENSES.md" target="_blank" rel="noopener noreferrer">자료 출처</a> · <a href="https://github.com/Stry233/PetitMaker/blob/72de374d5780cd570ee7f1ae114aff2287ff2f9a/NOTICE" target="_blank" rel="noopener noreferrer">NOTICE</a></p>
+   <p lang="en" translate="no">All other property not derived from Petit Planet, and all rights, title, and interest therein (including intellectual property rights), belong to their respective rights holders.</p>
+   </details>
+   <button class="wide primary end">확인</button>
+ </form>
+</dialog>
+<script src="strings-ui.js"></script>
+<script src="strings-editor.js"></script>
+<script src="strings-app.js"></script>
+<script src="i18n.js"></script>
+<script src="planets.js"></script>
+<script src="catalog.js"></script>
+<script src="rules.js"></script>
+<script src="map.js"></script>
+<script src="scenery.js"></script>
+<script src="workshop.js"></script>
+<script src="shore.js"></script>
+<script src="plaza.js"></script>
+<script src="paint.js"></script>
+<script src="terrain.js"></script>
+<script src="detect.js"></script>
+<script src="geometry.js"></script>
+<script src="capture.js"></script>
+<script src="motion.js"></script>
+<script src="lattice.js"></script>
+<script src="flower.js"></script>
+<script src="perimeter.js"></script>
+<script src="camera.js"></script>
+<script src="release.js"></script>
+<script src="file-guard.js"></script>
+<script src="region.js"></script>
+<script src="relocate.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
